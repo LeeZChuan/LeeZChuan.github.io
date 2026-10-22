@@ -29,6 +29,7 @@ export default function TopNav() {
     { href: '/projects', label: t.projects, shortLabel: t.projectsShort },
     { href: '/about', label: t.about, shortLabel: t.aboutShort },
     { href: '/agent', label: t.agent, shortLabel: t.agentShort },
+    { href: '/stats', label: t.stats, shortLabel: t.statsShort },
   ];
 
   function isActive(href: string) {
@@ -48,13 +49,14 @@ export default function TopNav() {
           </svg>
         </Link>
 
-        <div className="flex min-w-0 items-center gap-0.5 sm:gap-1">
+        <div className="flex min-w-0 items-center sm:gap-1">
           {navLinks.map(({ href, label, shortLabel }) => (
             <Link
               key={href}
               href={href}
               title={label}
-              className={`whitespace-nowrap px-1.5 sm:px-3 py-1.5 text-sm transition-colors duration-150 rounded-md ${
+              aria-current={isActive(href) ? 'page' : undefined}
+              className={`whitespace-nowrap px-1 sm:px-3 py-1.5 text-sm transition-colors duration-150 rounded-md ${
                 isActive(href)
                   ? 'text-gray-900 dark:text-[rgba(255,255,255,0.87)]'
                   : 'text-gray-500 dark:text-[rgba(255,255,255,0.50)] hover:text-gray-900 dark:hover:text-[rgba(255,255,255,0.87)]'
@@ -79,7 +81,7 @@ export default function TopNav() {
 
           <a
             href="mailto:cdutlzc@gmail.com"
-            className="p-1.5 text-gray-400 dark:text-[rgba(255,255,255,0.40)] hover:text-gray-800 dark:hover:text-[rgba(255,255,255,0.80)] transition-colors rounded-md"
+            className="hidden min-[375px]:inline-flex p-1.5 text-gray-400 dark:text-[rgba(255,255,255,0.40)] hover:text-gray-800 dark:hover:text-[rgba(255,255,255,0.80)] transition-colors rounded-md"
             aria-label="Email"
           >
             <EmailIcon />

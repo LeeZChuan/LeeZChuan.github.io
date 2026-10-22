@@ -64,6 +64,7 @@ const routes = [
   { path: '/projects', lastModified: latestPostDate, changeFrequency: 'monthly', priority: 0.7 },
   { path: '/about', lastModified: latestPostDate, changeFrequency: 'yearly', priority: 0.6 },
   { path: '/agent', lastModified: latestPostDate, changeFrequency: 'monthly', priority: 0.6 },
+  { path: '/stats', lastModified: latestPostDate, changeFrequency: 'daily', priority: 0.4 },
   ...posts.map((post) => ({
     path: `/blog/${post.slug}`,
     lastModified: post.date,

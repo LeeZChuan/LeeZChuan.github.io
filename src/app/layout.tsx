@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import './globals.css';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import TopNav from '@/components/TopNav';
 import { LangProvider } from '@/contexts/LangContext';
 import { siteConfig } from '@/lib/site';
+import { umamiConfig } from '@/lib/analytics';
 
 const structuredData = [
   {
@@ -115,7 +117,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="bg-white dark:bg-[#0f0f0f] min-h-screen">
+      {/* Extensions may add body attributes before hydration; this is limited to this element. */}
+      <body suppressHydrationWarning className="bg-white dark:bg-[#0f0f0f] min-h-screen">
         <ThemeProvider>
           <LangProvider>
             <TopNav />
@@ -131,6 +134,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             />
           </LangProvider>
         </ThemeProvider>
+        {process.env.NODE_ENV === 'production' && umamiConfig.websiteId && umamiConfig.scriptUrl && (
+          <Script
+            id="umami-analytics"
+            src={umamiConfig.scriptUrl}
+            strategy="afterInteractive"
+            data-website-id={umamiConfig.websiteId}
+            data-domains={new URL(siteConfig.url).hostname}
+          />
+        )}
       </body>
     </html>
   );

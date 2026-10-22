@@ -31,6 +31,11 @@ jobs:
         run: npm ci
 
       - name: Build
+        env:
+          NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.NEXT_PUBLIC_UMAMI_WEBSITE_ID || '51be6948-5ab8-4e27-9370-c09c0715a12c' }}
+          NEXT_PUBLIC_UMAMI_SCRIPT_URL: ${{ vars.NEXT_PUBLIC_UMAMI_SCRIPT_URL }}
+          NEXT_PUBLIC_UMAMI_SHARE_URL: ${{ vars.NEXT_PUBLIC_UMAMI_SHARE_URL || 'https://cloud.umami.is/share/RmVTcFHutqqPMeOz' }}
+          NEXT_PUBLIC_UMAMI_SHARE_URL_DARK: ${{ vars.NEXT_PUBLIC_UMAMI_SHARE_URL_DARK }}
         run: npm run build
 
       - name: Upload artifact
