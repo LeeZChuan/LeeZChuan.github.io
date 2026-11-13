@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
+import JSZip from 'jszip';
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
@@ -225,4 +226,49 @@ export async function getAgentDocByPath(type: AgentDocType, relativePath: string
   const docs = type === 'links' ? await readLinkDocs() : await readDocsByType(type);
   const normalized = relativePath.replace(/\\/g, '/');
   return docs.find((doc) => doc.relativePath === normalized) ?? null;
+}
+
+export interface AgentPpt {
+  slug: string;
+  title: string;
+  fileName: string;
+}
+
+const AGENT_PPT_DIR = path.join(AGENT_CONTENT_DIR, 'ppt');
+
+export function listPptFileNames(): string[] {
+  if (!fs.existsSync(AGENT_PPT_DIR)) return [];
+
+  return fs
+    .readdirSync(AGENT_PPT_DIR)
+    .filter((name) => path.extname(name).toLowerCase() === '.pptx')
+    .sort((a, b) => a.localeCompare(b, 'zh-CN'));
+}
+
+// 仅允许读取目录里已有的 .pptx，fileName 来自 URL，不能直接拼路径。
+export function readPptFile(fileName: string): Buffer | null {
+  if (!listPptFileNames().includes(fileName)) return null;
+  return fs.readFileSync(path.join(AGENT_PPT_DIR, fileName));
+}
+
+function decodeXmlText(value: string) {
+  return value
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
+export async function getAgentPpts(): Promise<AgentPpt[]> {
+  return Promise.all(
+    listPptFileNames().map(async (fileName) => {
+      const slug = path.basename(fileName, path.extname(fileName));
+      const zip = await JSZip.loadAsync(fs.readFileSync(path.join(AGENT_PPT_DIR, fileName)));
+      const coreXml = await zip.file('docProps/core.xml')?.async('string');
+      const title = coreXml?.match(/<dc:title>([^<]*)<\/dc:title>/)?.[1]?.trim();
+
+      return { slug, title: title ? decodeXmlText(title) : slug, fileName };
+    })
+  );
 }

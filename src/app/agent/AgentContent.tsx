@@ -2,23 +2,18 @@
 
 import { useLang } from '@/contexts/LangContext';
 import { translations } from '@/lib/i18n';
-import type { AgentContentMap } from '@/lib/agent';
+import type { AgentContentMap, AgentPpt } from '@/lib/agent';
 import AgentDocListSection from './components/AgentDocListSection';
+import AgentPptListSection from './components/AgentPptListSection';
 
 interface Props {
   sections: AgentContentMap;
+  ppts: AgentPpt[];
 }
 
-export default function AgentContent({ sections }: Props) {
+export default function AgentContent({ sections, ppts }: Props) {
   const { lang } = useLang();
   const t = translations[lang].agent;
-
-  const sectionMeta = [
-    { id: 'prompt', label: t.prompt },
-    { id: 'skill', label: t.skill },
-    { id: 'rules', label: t.rules },
-    { id: 'links', label: t.links },
-  ] as const;
 
   return (
     <div className="max-w-4xl mx-auto px-6 py-12">
@@ -32,18 +27,11 @@ export default function AgentContent({ sections }: Props) {
       </div>
 
       <div className="space-y-10">
-        {sectionMeta.map(({ id, label }) => {
-          const docs = sections[id];
-
-          return (
-            <AgentDocListSection
-              key={id}
-              label={label}
-              docs={docs}
-              emptyText={t.empty}
-            />
-          );
-        })}
+        <AgentDocListSection label={t.prompt} docs={sections.prompt} emptyText={t.empty} />
+        <AgentDocListSection label={t.skill} docs={sections.skill} emptyText={t.empty} />
+        <AgentDocListSection label={t.rules} docs={sections.rules} emptyText={t.empty} />
+        <AgentPptListSection label={t.ppt} ppts={ppts} emptyText={t.empty} />
+        <AgentDocListSection label={t.links} docs={sections.links} emptyText={t.empty} />
       </div>
     </div>
   );
